@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cattle & Buffalo Breed Info - Search Portal</title>
+<style>
+  body, html {
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f1f6f4;
+    color: #1b262c;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #app {
+    background: white;
+    width: 100%;
+    max-width: 620px;
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(10, 53, 71, 0.15);
+    overflow: hidden;
+  }
+  header {
+    background-color: #06283D;
+    color: #EFEFEF;
+    padding: 1.5rem;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.4rem;
+  }
+  section {
+    padding: 2rem;
+  }
+  /* Login Styles */
+  #login-page input {
+    width: 100%;
+    padding: 0.75rem;
+    margin-top: 0.7rem;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+  #login-page label {
+    font-weight: 600;
+  }
+  #login-page button {
+    margin-top: 1.4rem;
+    width: 100%;
+    background-color: #1363DF;
+    border: none;
+    padding: 0.9rem;
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+  }
+  #login-page button:hover {
+    background-color: #0f51ba;
+  }
+  #login-error {
+    color: #df1f26;
+    margin-top: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    display: none;
+  }
+  /* Search Styles */
+  #search-page {
+    display: none;
+  }
+  #search-input {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    font-size: 1rem;
+    border: 2px solid #1363DF;
+    border-radius: 25px;
+    margin-bottom: 1.2rem;
+    outline: none;
+  }
+  #search-input:focus {
+    border-color: #0f51ba;
+  }
+  #search-button {
+    background-color: #1363DF;
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding: 0.7rem 1.5rem;
+    font-size: 1rem;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  #search-button:hover {
+    background-color: #0f51ba;
+  }
+  #logout-button {
+    background-color: transparent;
+    border: none;
+    color: #1363DF;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+    float: right;
+    margin-top: -2.4rem;
+    margin-bottom: 1rem;
+    text-decoration: underline;
+  }
+  /* Breed Info Styles */
+  #breed-info {
+    background: #e3f2fd;
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    box-shadow: inset 0 0 15px rgba(19, 99, 223, 0.3);
+  }
+  #breed-info h3 {
+    margin-top: 0;
+    color: #0d47a1;
+  }
+  #breed-info img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 1rem 0;
+  }
+  #breed-info p {
+    margin: 0.3rem 0;
+    line-height: 1.3em;
+  }
+  #no-result {
+    color: #bf360c;
+    font-weight: 700;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>Cattle & Buffalo Breed Info Portal</header>
+  <!-- Login Page -->
+  <section id="login-page">
+    <form id="login-form" novalidate>
+      <label for="username">Username</label>
+      <input type="text" id="username" placeholder="Enter username" required />
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter password" required minlength="4" />
+      <button type="submit">Login</button>
+      <div id="login-error">Invalid username or password. Try again.</div>
+    </form>
+  </section>
+  <!-- Search Page -->
+  <section id="search-page">
+    <button id="logout-button" title="Logout">Logout</button>
+    <input type="text" id="search-input" placeholder="Enter cattle or buffalo breed name (e.g. Murrah, Gir)" />
+    <button id="search-button">Search</button>
+    <div id="breed-info"></div>
+  </section>
+</div>
+<script>
+  const validUser = { username: 'user', password: 'pass123' };
+  const loginPage = document.getElementById('login-page');
+  const searchPage = document.getElementById('search-page');
+  const loginForm = document.getElementById('login-form');
+  const loginError = document.getElementById('login-error');
+  const logoutButton = document.getElementById('logout-button');
+  const searchInput = document.getElementById('search-input');
+  const searchButton = document.getElementById('search-button');
+  const breedInfoDiv = document.getElementById('breed-info');
+  const breedsData = {
+    'gir': {
+      type: 'Cattle',
+      origin: 'Gujarat, India',
+      traits: 'Red or white color, hardy, high milk yield',
+      uses: 'Dairy production',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/a/a6/Gir_Cow.jpg',
+      description: 'Gir cattle are famous for their high milk production and adaptability to tropical climates.'
+    },
+    'kankrej': {
+      type: 'Cattle',
+      origin: 'Gujarat, India',
+      traits: 'Silver-grey, large, strong bullocks for draught',
+      uses: 'Dairy and draught animal',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/1/1e/Kankrej_cattle_india.jpg',
+      description: 'Kankrej cattle are dual-purpose animals, used for milk and draught, known for strength and endurance.'
+    },
+    'murrah': {
+      type: 'Buffalo',
+      origin: 'Haryana, India',
+      traits: 'Jet black, short curved horns',
+      uses: 'Dairy, high milk fat content',
+      milkYield: '2200 to 3000 liters per lactation',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/a/a4/Murrah_buffalo_in_Shimla.jpg',
+      description: 'The Murrah buffalo is highly valued for its excellent milk production and adaptibility.'
+    },
+    'nili-ravi': {
+      type: 'Buffalo',
+      origin: 'Punjab region',
+      traits: 'Black with white forehead and legs, small tightly curled horns',
+      uses: 'Dairy',
+      milkYield: '1800 to 2500 liters per lactation',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/5/54/Nili-Ravi_buffalo.jpg',
+      description: 'Nili-Ravi buffalo is known for its high milk yield and is a breed native to the Punjab area.'
+    },
+    'jaffarabadi': {
+      type: 'Buffalo',
+      origin: 'Saurashtra, Gujarat',
+      traits: 'Large, massive body',
+      uses: 'Dairy and resilience',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/c/cf/Jaffarabadi_buffalo_1.JPG',
+      description: 'Jaffarabadi buffalo is a heavy breed, valued for milk production and durability.'
+    }
+  };
+  function showPage(name) {
+    if(name === 'login') {
+      loginPage.style.display = 'block';
+      searchPage.style.display = 'none';
+    } else {
+      loginPage.style.display = 'none';
+      searchPage.style.display = 'block';
+    }
+    breedInfoDiv.innerHTML = '';
+    searchInput.value = '';
+  }
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const user = loginForm.username.value.trim().toLowerCase();
+    const pass = loginForm.password.value.trim();
+    if(user === validUser.username && pass === validUser.password) {
+      loginError.style.display = 'none';
+      showPage('search');
+    } else {
+      loginError.style.display = 'block';
+    }
+  });
+  logoutButton.addEventListener('click', () => {
+    showPage('login');
+  });
+  function capitalize(str) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+  function searchBreed() {
+    const query = searchInput.value.trim().toLowerCase();
+    if(!query) {
+      breedInfoDiv.innerHTML = '<p id="no-result">Please enter a breed name to search.</p>';
+      return;
+    }
+    const breed = breedsData[query];
+    if(breed) {
+      breedInfoDiv.innerHTML = `
+        <h3>${capitalize(query)} (${breed.type})</h3>
+        <img src="${breed.image}" alt="${capitalize(query)}" />
+        <p><strong>Origin:</strong> ${breed.origin}</p>
+        <p><strong>Traits:</strong> ${breed.traits}</p>
+        <p><strong>Uses:</strong> ${breed.uses}</p>
+        ${breed.milkYield ? <p><strong>Milk Yield:</strong> ${breed.milkYield}</p> : ''}
+        <p>${breed.description}</p>
+      `;
+    } else {
+      breedInfoDiv.innerHTML = <p id="no-result">Breed "${query}" not found in database. Try a different name.</p>;
+    }
+  }
+  searchButton.addEventListener('click', searchBreed);
+  searchInput.addEventListener('keyup', (e) => {
+    if(e.key === 'Enter') searchBreed();
+  });
+  showPage('login');
+</script>
+</body>
+</html>
